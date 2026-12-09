@@ -145,6 +145,10 @@ kbd{font:12px Lexend,sans-serif;border:1px solid currentColor;border-radius:4px;
 .vstar[aria-pressed=true]{color:#c98a00;border-color:var(--saf);background:var(--safbg)}
 :root[data-theme=dark] .vstar[aria-pressed=true]{color:var(--saf)}
 .vinf{font-size:clamp(56px,11vw,150px);font-weight:600;line-height:1.05;letter-spacing:-.02em;margin:auto 0 0;overflow-wrap:anywhere}
+.vword{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin:auto 0 0}
+.vword .vinf{margin:0}
+.vsay{flex:none;width:64px;height:64px;min-height:0;padding:0;border-radius:50%;font-size:28px;line-height:1;border:2px solid var(--blue);background:var(--blue2)}
+.vsay.sm{width:44px;height:44px;font-size:20px;border-width:1.5px;align-self:center}
 .ve{color:var(--blue);font-weight:700}
 .vinf .ve{background:var(--blue2);border-radius:.12em;padding:0 .05em}
 .vse{color:var(--grn);font-weight:700}
@@ -228,7 +232,7 @@ kbd{font:12px Lexend,sans-serif;border:1px solid currentColor;border-radius:4px;
     <button class="ba" id="vflip">뒤집기<kbd>Space</kbd></button>
     <button class="bn" id="vnext">다음<kbd>→</kbd></button>
   </div>
-  <div class="foot">앞면: <b>파란 글자</b> = 어미(-ar·-er·-ir), <span style="color:var(--grn);font-weight:700">초록 se</span> = 재귀동사. 뒷면: 파란 글자 = 규칙대로 붙는 어미, <span style="color:var(--ter);font-weight:700">빨간 글자</span> = 불규칙하거나 철자가 바뀌는 부분. 어려운 칸을 누르면 📌 표시(다시 누르면 해제) → <b>표시 모아보기</b>에서 한꺼번에 복습. 시제 이름을 누르면 그 줄을 읽어 줘요. <b>뜻 맞히기 퀴즈</b>를 켜면 뜻 4개 중 하나를 골라요(키보드 1~4) → 고른 뒤 뒤집어서 활용표를 보거나(Space) 다음 동사로(→) → 끝나면 틀린 것만 다시. 기록은 이 기기에만 저장돼요.</div>
+  <div class="foot">앞면: <b>파란 글자</b> = 어미(-ar·-er·-ir), <span style="color:var(--grn);font-weight:700">초록 se</span> = 재귀동사. 뒷면: 파란 글자 = 규칙대로 붙는 어미, <span style="color:var(--ter);font-weight:700">빨간 글자</span> = 불규칙하거나 철자가 바뀌는 부분. 어려운 칸을 누르면 📌 표시(다시 누르면 해제) → <b>표시 모아보기</b>에서 한꺼번에 복습. 🔊(또는 S 키)를 누르면 동사 발음을, 시제 이름을 누르면 그 줄을 읽어 줘요. <b>뜻 맞히기 퀴즈</b>를 켜면 뜻 4개 중 하나를 골라요(키보드 1~4) → 고른 뒤 뒤집어서 활용표를 보거나(Space) 다음 동사로(→) → 끝나면 틀린 것만 다시. 기록은 이 기기에만 저장돼요.</div>
 </main>
 <main id="smain">
   <div class="frame"><div class="card" id="card"></div></div>
@@ -941,7 +945,7 @@ function render(anim){
     const mean=!q?`<div class="vko">${esc(v.ko)}</div>`
       :`<div class="vopts">${ch.map((o,i)=>`<button class="vopt ${done&&o===v.ko?'ok':''} ${done&&i===me&&o!==v.ko?'bad':''}" data-o="${i}" ${done?'disabled':''}><span class="n">${i+1}</span>${esc(o)}</button>`).join('')}</div>`;
     const tip=!q?'카드를 누르면 인칭 · 시제 변화가 나와요':!done?'뜻을 골라 보세요 (키보드 1~4)':`<div class="qafter">${QR[v.inf]?'<b class="qok">정답!</b>':'<b class="qbad">아쉬워요.</b> 초록색이 정답이에요.'}<button id="qflip">뒤집어서 활용표 보기<kbd>Space</kbd></button><button id="qnext" class="go">다음 동사 →<kbd>→</kbd></button></div>`;
-    c.innerHTML=meta+`<div class="vinf es" lang="es">${infHTML(v)}</div>${mean}<div class="vtap">${tip}</div>`;
+    c.innerHTML=meta+`<div class="vword"><div class="vinf es" lang="es">${infHTML(v)}</div><button class="vsay" data-sayinf title="발음 듣기 (S)" aria-label="발음 듣기">🔊</button></div>${mean}<div class="vtap">${tip}</div>`;
     c.querySelectorAll('[data-o]').forEach(b=>b.onclick=e=>{e.stopPropagation();pick(+b.dataset.o)});
     const nb=$('qnext');if(nb)nb.onclick=e=>{e.stopPropagation();advance()};
     const fb=$('qflip');if(fb)fb.onclick=e=>{e.stopPropagation();back=true;render(true)};
@@ -949,7 +953,7 @@ function render(anim){
     const b=build(v),vt=TN.filter(t=>cfg.vt.includes(t[0]));
     const rows=[0,1,2,3,4,5].map(i=>`<tr><th>${v.g==='gus'?IOP[i]:P[i]}</th>${vt.map(([t])=>{const h=cellHTML(v,t,i),k=v.inf+'|'+t+'|'+i;
       return h?`<td data-k="${k}" class="${HARD.has(k)?'hard':''}" lang="es">${h}</td>`:'<td class="na">—</td>'}).join('')}</tr>`).join('');
-    c.innerHTML=meta+`<div class="vhead"><span class="es" lang="es">${infHTML(v)}</span><span class="k">${esc(v.ko)}</span><button id="vfront" style="margin-left:auto;min-height:38px;font-size:14px">↺ 앞면</button></div>
+    c.innerHTML=meta+`<div class="vhead"><span class="es" lang="es">${infHTML(v)}</span><button class="vsay sm" data-sayinf title="발음 듣기 (S)" aria-label="발음 듣기">🔊</button><span class="k">${esc(v.ko)}</span><button id="vfront" style="margin-left:auto;min-height:38px;font-size:14px">↺ 앞면</button></div>
     ${v.n?`<div class="vnote">${esc(v.n)}</div>`:''}
     <div class="vtc">시제 고르기 ${TN.map(([t,l])=>`<button class="tog" data-vt="${t}" aria-pressed="${cfg.vt.includes(t)}">${l}</button>`).join('')}</div>
     <div class="vtw"><table class="vt"><thead><tr><th>${v.g==='gus'?'누구에게':'인칭'}</th>${vt.map(([t,l,es,ko])=>`<th data-say="${t}" title="눌러서 듣기">${l} 🔊<small>${es} · ${ko}</small></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
@@ -959,6 +963,7 @@ function render(anim){
     c.querySelectorAll('[data-say]').forEach(th=>th.onclick=()=>speak([...c.querySelectorAll(`td[data-k*="|${th.dataset.say}|"]`)].map(td=>td.textContent).join(', ')));
     $('vfront').onclick=()=>{back=false;render(true)};
   }
+  c.querySelectorAll('[data-sayinf]').forEach(b=>b.onclick=e=>{e.stopPropagation();speak(v.inf)});
   $('vstarb').onclick=e=>{e.stopPropagation();STAR.has(v.inf)?STAR.delete(v.inf):STAR.add(v.inf);sv('sjk-vstar',[...STAR]);const on=STAR.has(v.inf),b=$('vstarb');b.setAttribute('aria-pressed',on);b.textContent=on?'★':'☆';counts()};
   anim&&flip(c);ctrl();
 }
