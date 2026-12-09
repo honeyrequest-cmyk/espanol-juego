@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>스작 연습 Curso 1</title>
+<meta name="claude:search" content="스페인어 작문 연습 페이지: 한국어 문장을 보고 스페인어로 말하거나 입력한 뒤 섞인 단어 카드를 순서대로 맞춘다. 동사 카드 메뉴에서는 기본 동사 118개를 플래시카드로 보고, 뒤집으면 인칭별·시제별 활용표가 나온다. 별표와 어려운 칸 표시로 복습할 수 있다. 파란 타일 테두리의 카드 화면.">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -23,7 +25,8 @@
 --saf:light-dark(#f2b01e,#f5c04a);
 --safbg:light-dark(#fff4d6,#3a2e10);
 --ter:light-dark(#b23a1e,#ff8a66);
---line:light-dark(#d6dbe6,#2a3a5e)}
+--line:light-dark(#d6dbe6,#2a3a5e);
+--grn:light-dark(#1f7a45,#5fd98f)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -129,21 +132,88 @@ kbd{font:12px Lexend,sans-serif;border:1px solid currentColor;border-radius:4px;
 .end p{font-size:clamp(24px,3vw,40px);font-weight:900;margin:0 0 6px}
 .foot{font-size:13px;color:var(--soft)}
 @media(max-width:700px){.set{margin-left:0}.ctrl{grid-template-columns:1fr 1fr}.ctrl .bp{order:3}.ctrl .bn{order:4}kbd{display:none}}
+[hidden]{display:none!important}
+.modes{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.modes button{border:0;border-radius:0;min-height:44px}
+.modes button[aria-selected=true]{background:var(--blue);color:#fff}
+:root[data-theme=dark] .modes button[aria-selected=true]{color:#0c1424}
+.vctrl{grid-template-columns:1fr 1.4fr 1fr}
+.vcard{gap:14px}
+.vcard.front{cursor:pointer}
+.vmeta{align-items:center}
+.vstar{min-height:52px;width:52px;padding:0;font-size:30px;line-height:1;border-radius:50%;color:var(--soft);flex:none}
+.vstar[aria-pressed=true]{color:#c98a00;border-color:var(--saf);background:var(--safbg)}
+:root[data-theme=dark] .vstar[aria-pressed=true]{color:var(--saf)}
+.vinf{font-size:clamp(56px,11vw,150px);font-weight:600;line-height:1.05;letter-spacing:-.02em;margin:auto 0 0;overflow-wrap:anywhere}
+.ve{color:var(--blue);font-weight:700}
+.vinf .ve{background:var(--blue2);border-radius:.12em;padding:0 .05em}
+.vse{color:var(--grn);font-weight:700}
+.vko{font-size:clamp(24px,3.2vw,40px);font-weight:900;letter-spacing:-.02em}
+.vtap{margin-top:auto;color:var(--soft);font-size:15px}
+.vhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.vhead .es{font-size:clamp(30px,4.2vw,52px);font-weight:600;line-height:1.1}
+.vhead .k{font-size:clamp(18px,2vw,24px);font-weight:900}
+.vtc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--soft)}
+.vtc button{min-height:36px;padding:0 12px;font-size:14px}
+.vtw{overflow-x:auto;border:1.5px solid var(--line);border-radius:12px}
+.vt{border-collapse:collapse;width:100%;font-family:Lexend,"Noto Sans KR",sans-serif}
+.vt th,.vt td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.vt tr:last-child td,.vt tr:last-child th{border-bottom:0}
+.vt thead th{font:900 15px/1.25 "Noto Sans KR",sans-serif;background:var(--blue2);color:var(--ink);cursor:pointer}
+.vt thead th:first-child{cursor:default}
+.vt thead th small{display:block;font:500 12px Lexend,"Noto Sans KR",sans-serif;color:var(--soft)}
+.vt tbody th{font:700 14px "Noto Sans KR",Lexend,sans-serif;color:var(--soft);position:sticky;left:0;background:var(--card);z-index:1}
+.vt td{font-size:clamp(17px,1.75vw,24px);cursor:pointer;border-left:1px solid var(--line)}
+.vt td:hover{background:color-mix(in srgb,var(--saf) 10%,var(--card))}
+.vt .irr{color:var(--ter);font-weight:700}
+.vt .pr{color:var(--grn)}
+.vt .aux{color:var(--soft)}
+.vt td.hard{background:var(--safbg);box-shadow:inset 0 0 0 2px var(--saf)}
+.vt td.hard::before{content:"📌";font-size:.7em;margin-right:4px}
+.vt td.na{color:var(--soft);cursor:default;background:none}
+.vpart{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:clamp(16px,1.6vw,20px)}
+.vpart span{color:var(--soft);font-size:.8em;margin-right:6px}
+.vnote{border-left:4px solid var(--blue);padding:4px 12px;font-size:clamp(15px,1.5vw,19px)}
+.vlist{display:flex;flex-direction:column;gap:10px;overflow:auto}
+.vlist section{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}
+.vlist h3{margin:0 0 6px;font-size:20px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.vlist h3 button{min-height:36px;font-size:14px;padding:0 12px}
+.vlist .it{display:flex;align-items:center;gap:10px;padding:4px 0;border-top:1px dashed var(--line);flex-wrap:wrap}
+.vlist .it b{font-size:14px;color:var(--soft);min-width:9em}
+.vlist .it .es{font-size:clamp(18px,1.9vw,24px);width:auto}
+.vlist .it button{min-height:34px;padding:0 10px;font-size:13px;margin-left:auto}
+@media(max-width:700px){.vctrl{grid-template-columns:1fr 1.4fr 1fr}.vctrl .bp{order:0}.vctrl .bn{order:0}}
 @media(prefers-reduced-motion:no-preference){.card.flip{animation:in .25s ease-out}@keyframes in{from{opacity:.3;transform:translateY(6px)}}}
 </style>
 </head>
 <body>
 <header>
-  <h1>스작 연습<small>Curso de español 1 · 한국어 보고 스페인어로</small></h1>
-  <div class="set">
+  <h1>스작 연습<small id="sub">Curso de español 1 · 한국어 보고 스페인어로</small></h1>
+  <div class="modes" role="tablist"><button role="tab" data-m="s" aria-selected="true">문장 스작</button><button role="tab" data-m="v" aria-selected="false">동사 카드</button></div>
+  <div class="set" id="sset">
     <label for="from">범위</label>
     <select id="from"></select><label for="to">~</label><select id="to"></select>
     <button id="start" class="go">새 10문장</button>
     <button id="review" class="rv">틀린 문장 복습</button>
     <button id="quit" class="qt">그만하기</button>
   </div>
+  <div class="set" id="vset" hidden>
+    <label for="vgroup">보기</label>
+    <select id="vgroup"></select>
+    <button id="vshuf" class="tog" aria-pressed="false">섞기</button>
+    <button id="vmarks" class="rv">📌 표시 모아보기</button>
+  </div>
 </header>
-<main>
+<main id="vmain" hidden>
+  <div class="frame"><div class="card vcard" id="vcard"></div></div>
+  <div class="ctrl vctrl">
+    <button class="bp" id="vprev">이전<kbd>←</kbd></button>
+    <button class="ba" id="vflip">뒤집기<kbd>Space</kbd></button>
+    <button class="bn" id="vnext">다음<kbd>→</kbd></button>
+  </div>
+  <div class="foot">앞면: <b>파란 글자</b> = 어미(-ar·-er·-ir), <span style="color:var(--grn);font-weight:700">초록 se</span> = 재귀동사. 뒷면: 파란 글자 = 규칙대로 붙는 어미, <span style="color:var(--ter);font-weight:700">빨간 글자</span> = 불규칙하거나 철자가 바뀌는 부분. 어려운 칸을 누르면 📌 표시(다시 누르면 해제) → <b>표시 모아보기</b>에서 한꺼번에 복습. 시제 이름을 누르면 그 줄을 읽어 줘요. 기록은 이 기기에만 저장돼요.</div>
+</main>
+<main id="smain">
   <div class="frame"><div class="card" id="card"></div></div>
   <div class="ctrl">
     <button class="bp" id="prev">이전<kbd>←</kbd></button>
@@ -653,7 +723,7 @@ function prev(){if(D&&D.active())D.stop().catch(()=>{});vmsg='';if(quit){quit=fa
 function speak(text){try{const u=new SpeechSynthesisUtterance(text.replace(/—/g,','));u.lang='es-ES';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 $('bhint').onclick=hint;$('bans').onclick=ans;$('next').onclick=next;$('prev').onclick=prev;$('start').onclick=start;$('review').onclick=startReview;$('quit').onclick=stop;
 document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(document.body.dataset.mode==='v'||e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key;
   if(k==='h'||k==='H'||k==='ㅗ'){hint()}
   else if(k==='m'||k==='M'||k==='ㅡ'){micClick()}
@@ -666,6 +736,215 @@ document.addEventListener('keydown',e=>{
   else if(k==='f'||k==='F'||k==='ㄹ'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(err){}}
 });
 start();
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=['yo','tú','él · ella · usted','nosotros/as','vosotros/as','ellos · ellas · ustedes'];
+const RP=['me','te','se','nos','os','se'],IO=['me','te','le','nos','os','les'];
+const IOP=['a mí','a ti','a él · ella · usted','a nosotros/as','a vosotros/as','a ellos · ellas · ustedes'];
+const HE=['he','has','ha','hemos','habéis','han'];
+const TN=[['pres','현재','presente','~한다'],['pret','단순과거','indefinido','~했다'],['imp','불완료과거','imperfecto','~하곤 했다'],['fut','미래','futuro','~할 것이다'],['perf','현재완료','perfecto','~했다 (오늘·경험)']];
+const TL=Object.fromEntries(TN.map(t=>[t[0],t[1]]));
+const ER={pres:['o','es','e','emos','éis','en'],pret:['í','iste','ió','imos','isteis','ieron'],imp:['ía','ías','ía','íamos','íais','ían'],part:'ido',ger:'iendo'};
+const END={ar:{pres:['o','as','a','amos','áis','an'],pret:['é','aste','ó','amos','asteis','aron'],imp:['aba','abas','aba','ábamos','abais','aban'],part:'ado',ger:'ando'},
+ er:ER,ir:{...ER,pres:['o','es','e','imos','ís','en']}};
+const FUT=['é','ás','á','emos','éis','án'];
+const S=st=>[st+'e',st+'iste',st+'o',st+'imos',st+'isteis',st+'ieron'];
+const SJ=st=>[st+'e',st+'iste',st+'o',st+'imos',st+'isteis',st+'eron'];
+const IRR={
+ ser:{pres:'soy eres es somos sois son',pret:'fui fuiste fue fuimos fuisteis fueron',imp:'era eras era éramos erais eran'},
+ estar:{pres:'estoy estás está estamos estáis están',pret:S('estuv')},
+ ir:{pres:'voy vas va vamos vais van',pret:'fui fuiste fue fuimos fuisteis fueron',imp:'iba ibas iba íbamos ibais iban',ger:'yendo'},
+ tener:{sc:'ie',yo:'tengo',pret:S('tuv'),fut:'tendr'},
+ hacer:{yo:'hago',pret:'hice hiciste hizo hicimos hicisteis hicieron',fut:'har',part:'hecho'},
+ poder:{sc:'ue',pret:S('pud'),fut:'podr',ger:'pudiendo'},
+ querer:{sc:'ie',pret:S('quis'),fut:'querr'},
+ saber:{yo:'sé',pret:S('sup'),fut:'sabr'},
+ conocer:{yo:'conozco'},
+ venir:{sc:'ie',yo:'vengo',pret:'vine viniste vino vinimos vinisteis vinieron',fut:'vendr'},
+ decir:{sc:'i',yo:'digo',pret:SJ('dij'),fut:'dir',part:'dicho'},
+ salir:{yo:'salgo',fut:'saldr'},
+ poner:{yo:'pongo',pret:S('pus'),fut:'pondr',part:'puesto'},
+ ver:{pres:'veo ves ve vemos veis ven',pret:'vi viste vio vimos visteis vieron',imp:'veía veías veía veíamos veíais veían',part:'visto'},
+ dar:{pres:'doy das da damos dais dan',pret:'di diste dio dimos disteis dieron'},
+ oír:{pres:'oigo oyes oye oímos oís oyen',pret:'oí oíste oyó oímos oísteis oyeron',part:'oído',ger:'oyendo'},
+ traer:{yo:'traigo',pret:SJ('traj'),part:'traído',ger:'trayendo'},
+ conducir:{yo:'conduzco',pret:SJ('conduj')},
+ haber:{pres:'he has ha hemos habéis han',pret:S('hub'),fut:'habr'},
+ leer:{pret:'leí leíste leyó leímos leísteis leyeron',part:'leído',ger:'leyendo'},
+ creer:{pret:'creí creíste creyó creímos creísteis creyeron',part:'creído',ger:'creyendo'},
+ abrir:{part:'abierto'},escribir:{part:'escrito'},volver:{sc:'ue',part:'vuelto'},seguir:{sc:'i',yo:'sigo'}
+};
+// [동사, 뜻, 묶음, {sc 어간변화, only3 3인칭만, n 메모}]
+const V=[
+['hablar','말하다','ar'],['estudiar','공부하다','ar'],['trabajar','일하다','ar'],['tomar','마시다 · (교통수단을) 타다 · 잡다','ar'],['llamar','부르다 · 전화하다','ar'],
+['escuchar','듣다','ar'],['mirar','보다','ar'],['comprar','사다','ar'],['cocinar','요리하다','ar'],['cantar','노래하다','ar'],['bailar','춤추다','ar'],
+['viajar','여행하다','ar'],['desayunar','아침을 먹다','ar'],['cenar','저녁을 먹다','ar'],['necesitar','필요로 하다','ar'],['usar','사용하다','ar'],
+['llevar','가지고 가다 · 입고 있다','ar'],['pasar','지나가다 · (시간을) 보내다','ar'],['pasear','산책하다','ar'],['enseñar','가르치다 · 보여 주다','ar'],
+['visitar','방문하다','ar'],['ayudar','돕다','ar'],['esperar','기다리다 · 바라다','ar'],['regresar','돌아오다','ar'],['terminar','끝내다','ar'],
+['limpiar','청소하다','ar'],['lavar','씻다 · 빨래하다','ar'],['celebrar','축하하다 · 기념하다','ar'],['reservar','예약하다','ar'],['tardar','(시간이) 걸리다','ar',{n:'Se tarda una hora. = 한 시간 걸려.'}],
+['descansar','쉬다','ar'],['nadar','수영하다','ar'],['preguntar','묻다','ar'],['ganar','벌다 · 이기다','ar'],['relajar','편안하게 하다','ar'],
+['llegar','도착하다','ar',{n:'단순과거 yo만 철자 바뀜: llegué (g → gu)'}],['pagar','돈을 내다','ar',{n:'단순과거 yo만 철자 바뀜: pagué (g → gu)'}],
+['buscar','찾다','ar',{n:'단순과거 yo만 철자 바뀜: busqué (c → qu)'}],['practicar','연습하다 · (운동을) 하다','ar',{n:'단순과거 yo만 철자 바뀜: practiqué (c → qu)'}],['tocar','만지다 · (악기를) 연주하다','ar',{n:'단순과거 yo만 철자 바뀜: toqué (c → qu)'}],
+['comer','먹다','er'],['beber','마시다','er'],['aprender','배우다','er'],['comprender','이해하다','er'],['correr','달리다','er'],['vender','팔다','er'],
+['deber','~해야 한다','er',{n:'deber + 동사원형 = ~해야 한다'}],['leer','읽다','er',{n:'모음 사이의 i → y: leyó, leyeron, leyendo'}],['creer','믿다 · ~라고 생각하다','er',{n:'모음 사이의 i → y: creyó, creyeron, creyendo'}],
+['vivir','살다','ir'],['escribir','쓰다','ir',{n:'과거분사만 불규칙: escrito'}],['abrir','열다','ir',{n:'과거분사만 불규칙: abierto'}],['recibir','받다','ir'],
+['compartir','나누다 · 함께 쓰다','ir'],['asistir','참석하다 (asistir a)','ir'],['subir','오르다 · 올리다','ir'],['decidir','결정하다','ir'],['cumplir','(나이를) 먹다 · 지키다','ir',{n:'cumplir 20 años = 스무 살이 되다'}],
+['pensar','생각하다','sc',{sc:'ie',n:'e → ie (nosotros·vosotros는 그대로). pensar + 동사원형 = ~할 생각이다'}],['empezar','시작하다','sc',{sc:'ie',n:'e → ie, 단순과거 yo는 empecé (z → c)'}],
+['cerrar','닫다','sc',{sc:'ie',n:'e → ie'}],['entender','이해하다','sc',{sc:'ie',n:'e → ie'}],['preferir','더 좋아하다','sc',{sc:'ie',n:'e → ie, 단순과거 3인칭·현재분사는 e → i (prefirió, prefiriendo)'}],
+['sentir','느끼다 · 유감이다','sc',{sc:'ie',n:'e → ie, 단순과거 3인칭·현재분사는 e → i. Lo siento. = 미안해.'}],['nevar','눈이 오다','sc',{sc:'ie',only3:1,n:'날씨 동사라 3인칭 단수만 씀: nieva'}],
+['volver','돌아오다 · 다시 ~하다','sc',{n:'o → ue, 과거분사 vuelto. volver a + 동사원형 = 다시 ~하다'}],['dormir','자다','sc',{sc:'ue',n:'o → ue, 단순과거 3인칭·현재분사는 o → u (durmió, durmiendo)'}],
+['costar','(값이) 들다','sc',{sc:'ue',n:'o → ue. 주로 cuesta / cuestan: ¿Cuánto cuesta?'}],['encontrar','찾다 · 발견하다','sc',{sc:'ue',n:'o → ue'}],
+['almorzar','점심을 먹다','sc',{sc:'ue',n:'o → ue, 단순과거 yo는 almorcé (z → c)'}],['recordar','기억하다','sc',{sc:'ue',n:'o → ue'}],['llover','비가 오다','sc',{sc:'ue',only3:1,n:'날씨 동사라 3인칭 단수만 씀: llueve'}],
+['jugar','(운동·게임을) 하다 · 놀다','sc',{sc:'ue',n:'u → ue (이렇게 바뀌는 동사는 jugar 하나), 단순과거 yo는 jugué. jugar al fútbol'}],
+['pedir','주문하다 · 부탁하다','sc',{sc:'i',n:'e → i, 단순과거 3인칭·현재분사도 e → i (pidió, pidiendo)'}],['repetir','반복하다','sc',{sc:'i',n:'e → i'}],
+['servir','제공하다 · 쓸모 있다','sc',{sc:'i',n:'e → i'}],['seguir','계속하다 · 따라가다','sc',{n:'e → i, yo는 sigo (gu → g)'}],
+['ser','~이다 (본질·직업·국적·성격)','irr',{n:'ser = 변하지 않는 것 / estar = 위치·기분·일시적 상태. 단순과거는 ir와 모양이 같음 (fui…)'}],
+['estar','(~에) 있다 · ~한 상태이다','irr',{n:'estar + 현재분사 = ~하는 중이다: Estoy estudiando.'}],
+['ir','가다','irr',{n:'ir a + 동사원형 = ~할 것이다: Voy a viajar. 단순과거는 ser와 같음 (fui…)'}],
+['tener','가지다','irr',{n:'tener que + 동사원형 = ~해야 한다 · tener 20 años · tener hambre'}],
+['hacer','하다 · 만들다','irr',{n:'날씨: Hace calor / frío / buen tiempo.'}],['poder','~할 수 있다','irr'],['querer','원하다 · 사랑하다','irr'],
+['saber','(정보·방법을) 알다','irr',{n:'saber + 동사원형 = ~할 줄 알다 / 사람·장소를 알 때는 conocer'}],['conocer','(사람·장소를) 알다','irr',{n:'yo만 불규칙: conozco'}],
+['venir','오다','irr'],['decir','말하다','irr'],['salir','나가다 · 출발하다','irr'],['poner','놓다 · (TV 등을) 켜다','irr'],['ver','보다','irr'],['dar','주다','irr'],
+['oír','듣다','irr'],['traer','가져오다','irr'],['conducir','운전하다','irr'],['haber','(hay) ~이 있다 · 완료 조동사','irr',{n:'hay = ~이 있다. 현재완료의 he · has · ha … 가 바로 이 동사'}],
+['llamarse','이름이 ~이다','ref',{n:'¿Cómo te llamas? — Me llamo Ana.'}],['levantarse','일어나다','ref'],['ducharse','샤워하다','ref'],['bañarse','목욕하다','ref'],
+['lavarse','(자기 몸을) 씻다','ref',{n:'lavarse las manos = 손을 씻다'}],['peinarse','머리를 빗다','ref'],['maquillarse','화장하다','ref'],['cepillarse','(이를) 닦다','ref',{n:'cepillarse los dientes'}],
+['secarse','(몸을) 말리다','ref',{n:'단순과거 yo: me sequé (c → qu)'}],['quitarse','벗다','ref'],['quedarse','머무르다','ref'],['dedicarse','(~에) 종사하다','ref',{n:'¿A qué te dedicas? = 무슨 일 해? · 단순과거 yo: me dediqué'}],
+['acostarse','잠자리에 들다','ref',{sc:'ue',n:'o → ue'}],['despertarse','잠에서 깨다','ref',{sc:'ie',n:'e → ie'}],['sentarse','앉다','ref',{sc:'ie',n:'e → ie'}],
+['vestirse','옷을 입다','ref',{sc:'i',n:'e → i'}],['ponerse','(옷을) 입다 · (상태가) 되다','ref',{n:'poner처럼 불규칙: me pongo, me puse'}],['irse','떠나다','ref',{n:'ir처럼 불규칙: me voy, me fui'}],
+['gustar','좋아하다 (~이 마음에 들다)','gus',{n:'좋아하는 것이 하나·동사원형이면 gusta, 여럿이면 gustan: Me gusta el café. / Me gustan los gatos.'}],
+['encantar','아주 좋아하다','gus',{n:'gustar처럼 씀: Me encantan el español y el inglés.'}],['interesar','관심이 있다','gus',{n:'Me interesa la historia.'}],
+['doler','아프다','gus',{sc:'ue',n:'o → ue: Me duele la cabeza. / Me duelen los pies.'}]
+].map(([inf,ko,g,o={}])=>{const b=inf.replace(/se$/,'');return{inf,ko,g,n:o.n||'',o:{...(IRR[inf]||(g==='ref'||g==='gus'?IRR[b]:null)||{}),...o}}});
+const GROUPS=[['all','전체 동사'],['ar','-ar 규칙동사'],['er','-er 규칙동사'],['ir','-ir 규칙동사'],['sc','어간이 바뀌는 동사'],['irr','불규칙 동사'],['ref','재귀동사 (-se)'],['gus','gustar형'],['star','⭐ 별표한 동사'],['hard','📌 표시가 있는 동사']];
+const GL=Object.fromEntries(GROUPS);
+
+const rl=(s,a,b)=>{const i=s.lastIndexOf(a);return i<0?s:s.slice(0,i)+b+s.slice(i+1)};
+const chg=(st,sc)=>sc==='ue'?(st.includes('o')?rl(st,'o','ue'):rl(st,'u','ue')):rl(st,'e',sc);
+const narrow=st=>st.lastIndexOf('o')>st.lastIndexOf('e')?rl(st,'o','u'):rl(st,'e','i');
+const sp=x=>typeof x==='string'?x.split(' '):x;
+const cache={};
+function build(v){
+  if(cache[v.inf])return cache[v.inf];
+  const base=v.inf.replace(/se$/,''),cls=base.slice(-2).replace('í','i'),st=base.slice(0,-2),E=END[cls],o=v.o,fst=base.replace('í','i');
+  const nv={pres:E.pres.map(e=>[st,e]),pret:E.pret.map(e=>[st,e]),imp:E.imp.map(e=>[st,e]),fut:FUT.map(e=>[fst,e])};
+  const f={};for(const k in nv)f[k]=nv[k].map(x=>x[0]+x[1]);
+  if(o.sc){const c=chg(st,o.sc);[0,1,2,5].forEach(i=>f.pres[i]=c+E.pres[i])}
+  if(o.yo)f.pres[0]=o.yo;
+  if(cls==='ar'){const m=st.match(/[cgz]$/);if(m)f.pret[0]=st.slice(0,-1)+{c:'qu',g:'gu',z:'c'}[m[0]]+'é'}
+  let ger=st+E.ger;
+  if(cls==='ir'&&o.sc){const ns=narrow(st);f.pret[2]=ns+'ió';f.pret[5]=ns+'ieron';ger=ns+'iendo'}
+  if(o.pres)f.pres=sp(o.pres);if(o.pret)f.pret=sp(o.pret);if(o.imp)f.imp=sp(o.imp);
+  if(o.fut)f.fut=FUT.map(e=>o.fut+e);
+  if(o.ger)ger=o.ger;
+  return cache[v.inf]={f,nv,part:o.part||st+E.part,npart:[st,E.part],ger,nger:[st,E.ger],cls,st,base};
+}
+function cell(a,[ns,ne]){
+  if(a===ns+ne)return esc(ns)+`<span class="ve">${esc(ne)}</span>`;
+  if(ne&&a.length>ne.length&&a.endsWith(ne))return `<span class="irr">${esc(a.slice(0,-ne.length))}</span><span class="ve">${esc(ne)}</span>`;
+  return `<span class="irr">${esc(a)}</span>`;
+}
+const pr=x=>`<span class="pr">${x}</span> `,aux=x=>`<span class="aux">${x}</span> `;
+function cellHTML(v,t,i){
+  const c=build(v),pc=cell(c.part,c.npart);
+  if(v.g==='gus'){
+    if(t==='perf')return pr(IO[i])+aux('ha')+pc+' / '+aux('han')+pc;
+    return pr(IO[i])+cell(c.f[t][2],c.nv[t][2])+' / '+cell(c.f[t][5],c.nv[t][5]);
+  }
+  if(v.o.only3&&i!==2)return '';
+  const pre=v.g==='ref'?pr(RP[i]):'';
+  return t==='perf'?pre+aux(HE[i])+pc:pre+cell(c.f[t][i],c.nv[t][i]);
+}
+
+function gerund(v){const c=build(v);if(v.g!=='ref')return cell(c.ger,c.nger);
+  const ac=x=>x.replace(/ando$/,'ándo').replace(/yendo$/,'yéndo').replace(/iendo$/,'iéndo');
+  const h=c.ger===c.nger.join('')?esc(c.nger[0])+`<span class="ve">${ac(c.nger[1])}</span>`:`<span class="irr">${esc(ac(c.ger))}</span>`;return h+'<span class="vse">se</span>'}
+function infHTML(v){const c=build(v),e=c.base.slice(-2);return esc(c.base.slice(0,-2))+`<span class="ve">${esc(e)}</span>`+(v.inf!==c.base?'<span class="vse">se</span>':'')}
+
+const ld=(k,d)=>{try{const x=JSON.parse(localStorage.getItem(k));return x==null?d:x}catch(e){return d}};
+const sv=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}};
+const STAR=new Set(ld('sjk-vstar',[])),HARD=new Set(ld('sjk-vhard',[]));
+const cfg=Object.assign({g:'all',shuf:false,vt:TN.map(t=>t[0])},ld('sjk-vcfg',{}));
+const saveCfg=()=>sv('sjk-vcfg',cfg);
+const hasHard=v=>[...HARD].some(k=>k.startsWith(v.inf+'|'));
+let deck=[],idx=0,back=false,view='card';
+$('vgroup').innerHTML=GROUPS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+function counts(){[...$('vgroup').options].forEach(op=>{const n=pool(op.value).length;op.textContent=GL[op.value]+' ('+n+')'});
+  $('vmarks').textContent='📌 표시 모아보기 ('+HARD.size+')'}
+function pool(g){return V.filter(v=>g==='all'||(g==='star'?STAR.has(v.inf):g==='hard'?hasHard(v):v.g===g))}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeDeck(keep){const cur=deck[idx];deck=pool(cfg.g);if(cfg.shuf)shuffle(deck);
+  idx=keep&&cur?Math.max(0,deck.indexOf(cur)):0;back=false;view='card';render(true)}
+function starBtn(v){const on=STAR.has(v.inf);return `<button class="vstar" id="vstarb" aria-pressed="${on}" title="${on?'별표 해제':'별표 저장'}" aria-label="별표">${on?'★':'☆'}</button>`}
+function speak(text){try{const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+function render(anim){
+  const c=$('vcard');c.classList.toggle('front',view==='card'&&!back&&deck.length>0);
+  if(view==='marks'){renderMarks(c);anim&&flip(c);return}
+  if(!deck.length){
+    c.innerHTML=`<div class="end"><p>${cfg.g==='star'?'아직 별표한 동사가 없어요':cfg.g==='hard'?'아직 📌 표시한 칸이 없어요':'동사가 없어요'}</p><div class="note">${cfg.g==='star'?'카드 오른쪽 위 ☆를 누르면 여기에 모여요.':'카드 뒷면에서 어려운 칸을 누르면 표시돼요.'}</div><div class="endbtn"><button class="go" id="vall">전체 동사 보기</button></div></div>`;
+    $('vall').onclick=()=>{cfg.g='all';$('vgroup').value='all';saveCfg();makeDeck()};ctrl();return;
+  }
+  const v=deck[idx],meta=`<div class="meta vmeta"><span><b>${GL[v.g]}</b></span><span style="display:flex;align-items:center;gap:12px">${idx+1} / ${deck.length} ${starBtn(v)}</span></div>`;
+  if(!back){
+    c.innerHTML=meta+`<div class="vinf es" lang="es">${infHTML(v)}</div><div class="vko">${esc(v.ko)}</div><div class="vtap">카드를 누르면 인칭 · 시제 변화가 나와요</div>`;
+  }else{
+    const b=build(v),vt=TN.filter(t=>cfg.vt.includes(t[0]));
+    const rows=[0,1,2,3,4,5].map(i=>`<tr><th>${v.g==='gus'?IOP[i]:P[i]}</th>${vt.map(([t])=>{const h=cellHTML(v,t,i),k=v.inf+'|'+t+'|'+i;
+      return h?`<td data-k="${k}" class="${HARD.has(k)?'hard':''}" lang="es">${h}</td>`:'<td class="na">—</td>'}).join('')}</tr>`).join('');
+    c.innerHTML=meta+`<div class="vhead"><span class="es" lang="es">${infHTML(v)}</span><span class="k">${esc(v.ko)}</span><button id="vfront" style="margin-left:auto;min-height:38px;font-size:14px">↺ 앞면</button></div>
+    ${v.n?`<div class="vnote">${esc(v.n)}</div>`:''}
+    <div class="vtc">시제 고르기 ${TN.map(([t,l])=>`<button class="tog" data-vt="${t}" aria-pressed="${cfg.vt.includes(t)}">${l}</button>`).join('')}</div>
+    <div class="vtw"><table class="vt"><thead><tr><th>${v.g==='gus'?'누구에게':'인칭'}</th>${vt.map(([t,l,es,ko])=>`<th data-say="${t}" title="눌러서 듣기">${l} 🔊<small>${es} · ${ko}</small></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="vpart es" lang="es"><div><span>과거분사</span>${cell(b.part,b.npart)}</div><div><span>현재분사 (-ndo)</span>${gerund(v)}</div></div>`;
+    c.querySelectorAll('td[data-k]').forEach(td=>td.onclick=()=>{const k=td.dataset.k;HARD.has(k)?HARD.delete(k):HARD.add(k);sv('sjk-vhard',[...HARD]);td.classList.toggle('hard',HARD.has(k));counts()});
+    c.querySelectorAll('[data-vt]').forEach(bt=>bt.onclick=()=>{const t=bt.dataset.vt,i=cfg.vt.indexOf(t);if(i>=0){if(cfg.vt.length>1)cfg.vt.splice(i,1)}else cfg.vt=TN.map(x=>x[0]).filter(x=>x===t||cfg.vt.includes(x));saveCfg();render()});
+    c.querySelectorAll('[data-say]').forEach(th=>th.onclick=()=>speak([...c.querySelectorAll(`td[data-k*="|${th.dataset.say}|"]`)].map(td=>td.textContent).join(', ')));
+    $('vfront').onclick=()=>{back=false;render(true)};
+  }
+  $('vstarb').onclick=e=>{e.stopPropagation();STAR.has(v.inf)?STAR.delete(v.inf):STAR.add(v.inf);sv('sjk-vstar',[...STAR]);const on=STAR.has(v.inf),b=$('vstarb');b.setAttribute('aria-pressed',on);b.textContent=on?'★':'☆';counts()};
+  anim&&flip(c);ctrl();
+}
+function flip(c){c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip')}
+function ctrl(){const n=view==='card'&&deck.length;$('vprev').disabled=!n||idx===0;$('vnext').disabled=!n||idx>=deck.length-1;$('vflip').disabled=!n;
+  $('vflip').innerHTML=(back?'앞면 보기':'뒤집기')+'<kbd>Space</kbd>';$('vmarks').classList.toggle('go',view==='marks');$('vmarks').classList.toggle('rv',view!=='marks')}
+function renderMarks(c){
+  const by=V.map(v=>({v,ks:[...HARD].filter(k=>k.startsWith(v.inf+'|')).sort((a,b)=>{const[,ta,ia]=a.split('|'),[,tb,ib]=b.split('|');return TN.findIndex(x=>x[0]===ta)-TN.findIndex(x=>x[0]===tb)||ia-ib})})).filter(x=>x.ks.length);
+  c.innerHTML=`<div class="meta"><span><b>📌 어려운 칸 모아보기</b> · 동사 ${by.length}개 · ${HARD.size}칸</span><button id="vback" style="min-height:38px;font-size:14px">← 카드로</button></div>
+  ${by.length?`<div class="vlist">${by.map(({v,ks})=>`<section><h3><span class="es" lang="es">${infHTML(v)}</span><span style="font-size:15px;color:var(--soft)">${esc(v.ko)}</span><button data-open="${esc(v.inf)}">카드 뒷면 보기</button></h3>
+  ${ks.map(k=>{const[,t,i]=k.split('|');return `<div class="it"><b>${TL[t]} · ${v.g==='gus'?IOP[i]:P[i]}</b><span class="es vt" lang="es">${cellHTML(v,t,+i)}</span><button data-un="${esc(k)}">표시 지우기</button></div>`}).join('')}</section>`).join('')}</div>`
+  :'<div class="end"><p>아직 표시한 칸이 없어요</p><div class="note">카드 뒷면 표에서 헷갈리는 칸을 누르면 📌가 붙고 여기에 모여요.</div></div>'}`;
+  $('vback').onclick=()=>{view='card';render(true)};
+  c.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{HARD.delete(b.dataset.un);sv('sjk-vhard',[...HARD]);counts();renderMarks(c)});
+  c.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const v=V.find(x=>x.inf===b.dataset.open);let i=deck.indexOf(v);
+    if(i<0){cfg.g='all';$('vgroup').value='all';saveCfg();deck=pool('all');if(cfg.shuf)shuffle(deck);i=deck.indexOf(v)}idx=i;back=true;view='card';render(true)});
+  ctrl();
+}
+function go(d){if(view!=='card'||!deck.length)return;const n=idx+d;if(n<0||n>=deck.length)return;idx=n;back=false;render(true)}
+function turn(){if(view!=='card'||!deck.length)return;back=!back;render(true)}
+$('vcard').onclick=e=>{if(view==='card'&&!back&&deck.length&&!e.target.closest('button')){back=true;render(true)}};
+$('vprev').onclick=()=>go(-1);$('vnext').onclick=()=>go(1);$('vflip').onclick=turn;
+$('vgroup').onchange=e=>{cfg.g=e.target.value;saveCfg();makeDeck()};
+$('vshuf').onclick=()=>{cfg.shuf=!cfg.shuf;$('vshuf').setAttribute('aria-pressed',cfg.shuf);saveCfg();makeDeck()};
+$('vmarks').onclick=()=>{view=view==='marks'?'card':'marks';render(true)};
+document.addEventListener('keydown',e=>{
+  if(document.body.dataset.mode!=='v'||e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(k===' '||k==='Enter'){e.preventDefault();if(e.target.tagName==='BUTTON')e.target.blur();turn()}
+  else if(k==='ArrowRight')go(1);else if(k==='ArrowLeft')go(-1);
+  else if(k==='s'||k==='S'||k==='ㄴ'){if(view==='card'&&deck[idx])speak(deck[idx].inf)}
+  else if(k==='f'||k==='F'||k==='ㄹ'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(err){}}
+});
+const SUB={s:'Curso de español 1 · 한국어 보고 스페인어로',v:'기본 동사 '+V.length+'개 · 인칭 · 시제 변화 카드'};
+function setMode(m){document.body.dataset.mode=m;$('smain').hidden=m==='v';$('sset').hidden=m==='v';$('vmain').hidden=m!=='v';$('vset').hidden=m!=='v';
+  document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));$('sub').textContent=SUB[m];sv('sjk-mode',m);
+  if(m==='v'&&!deck.length&&view==='card')makeDeck()}
+document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+$('vgroup').value=GL[cfg.g]?cfg.g:'all';cfg.g=$('vgroup').value;$('vshuf').setAttribute('aria-pressed',cfg.shuf);counts();
+setMode(ld('sjk-mode','s')==='v'?'v':'s');
 }
 </script>
 </body>
