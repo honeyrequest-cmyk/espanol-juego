@@ -231,7 +231,7 @@ background-image:repeating-conic-gradient(from 45deg,color-mix(in srgb,#fff 22%,
 </form></div>
 <script>
 { // 공개 주소(github.io)에서만: 처음 한 번 이름 + 입장 코드를 묻고, 들어올 때마다 선생님 시트에 접속 기록을 보내요.
-  const SHEET=''; // 선생님 구글 시트 Apps Script 웹 앱 주소 (비어 있으면 기록 안 보냄)
+  const SHEET='https://script.google.com/macros/s/AKfycbyQjsvaBAwHOkF1frXbVCiHGEpPxQ9zZq0rUqtNoKORxlh6KfxE_NYbJHA6kEawTzxf/exec'; // 선생님 구글 시트 Apps Script 웹 앱 주소 (비어 있으면 기록 안 보냄)
   const $g=id=>document.getElementById(id),g=$g('gate');
   const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
   const ua=navigator.userAgent,dev=/iPhone/.test(ua)?'아이폰':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'아이패드':/Android/.test(ua)?(/Mobile/.test(ua)?'안드로이드 폰':'안드로이드 태블릿'):/Windows/.test(ua)?'윈도 PC':/Mac/.test(ua)?'맥':'기타';
