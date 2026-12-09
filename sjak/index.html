@@ -158,6 +158,9 @@ kbd{font:12px Lexend,sans-serif;border:1px solid currentColor;border-radius:4px;
 .vopt.bad{border-color:var(--ter);background:color-mix(in srgb,var(--ter) 12%,var(--card));text-decoration:line-through}
 .vopt:disabled:not(.ok):not(.bad){color:var(--soft)}
 .qok{color:#1f8a4c}.qbad{color:var(--ter)}
+.qafter{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;font-size:clamp(16px,1.7vw,20px);color:var(--ink)}
+.qafter b{margin-right:4px}
+.qafter button{min-height:48px;font-size:16px}
 :root[data-theme=dark] .qok{color:#5fd98f}
 @media(max-width:560px){.vopts{grid-template-columns:minmax(0,1fr)}}
 .qsc{color:var(--soft);font-weight:700}
@@ -225,7 +228,7 @@ kbd{font:12px Lexend,sans-serif;border:1px solid currentColor;border-radius:4px;
     <button class="ba" id="vflip">뒤집기<kbd>Space</kbd></button>
     <button class="bn" id="vnext">다음<kbd>→</kbd></button>
   </div>
-  <div class="foot">앞면: <b>파란 글자</b> = 어미(-ar·-er·-ir), <span style="color:var(--grn);font-weight:700">초록 se</span> = 재귀동사. 뒷면: 파란 글자 = 규칙대로 붙는 어미, <span style="color:var(--ter);font-weight:700">빨간 글자</span> = 불규칙하거나 철자가 바뀌는 부분. 어려운 칸을 누르면 📌 표시(다시 누르면 해제) → <b>표시 모아보기</b>에서 한꺼번에 복습. 시제 이름을 누르면 그 줄을 읽어 줘요. <b>뜻 맞히기 퀴즈</b>를 켜면 뜻 4개 중 하나를 골라요(키보드 1~4) → 맞히면 바로 다음, 틀리면 정답 확인 후 다음 → 끝나면 틀린 것만 다시. 기록은 이 기기에만 저장돼요.</div>
+  <div class="foot">앞면: <b>파란 글자</b> = 어미(-ar·-er·-ir), <span style="color:var(--grn);font-weight:700">초록 se</span> = 재귀동사. 뒷면: 파란 글자 = 규칙대로 붙는 어미, <span style="color:var(--ter);font-weight:700">빨간 글자</span> = 불규칙하거나 철자가 바뀌는 부분. 어려운 칸을 누르면 📌 표시(다시 누르면 해제) → <b>표시 모아보기</b>에서 한꺼번에 복습. 시제 이름을 누르면 그 줄을 읽어 줘요. <b>뜻 맞히기 퀴즈</b>를 켜면 뜻 4개 중 하나를 골라요(키보드 1~4) → 고른 뒤 뒤집어서 활용표를 보거나(Space) 다음 동사로(→) → 끝나면 틀린 것만 다시. 기록은 이 기기에만 저장돼요.</div>
 </main>
 <main id="smain">
   <div class="frame"><div class="card" id="card"></div></div>
@@ -903,8 +906,7 @@ function choices(v){
   return QC[v.inf]=shuffle([v.ko,...picked.map(w=>w.ko)]);
 }
 function pick(i){if(!cfg.quiz||view!=='card'||qEnd||back||!deck.length)return;const v=deck[idx];if(v.inf in QR)return;
-  const ch=choices(v);if(i<0||i>=ch.length)return;QP[v.inf]=i;QR[v.inf]=ch[i]===v.ko;render();
-  if(QR[v.inf]){clearTimeout(qT);qT=setTimeout(()=>{if(deck[idx]===v&&!back&&view==='card')advance()},900)}}
+  const ch=choices(v);if(i<0||i>=ch.length)return;QP[v.inf]=i;QR[v.inf]=ch[i]===v.ko;render()}
 function advance(){clearTimeout(qT);
   const left=deck.findIndex((v,i)=>i>idx&&!(v.inf in QR));
   if(left>=0){idx=left;back=false;render(true)}else if(deck.every(v=>v.inf in QR)){qEnd=true;render(true)}
@@ -938,10 +940,11 @@ function render(anim){
     const done=v.inf in QR,ch=q?choices(v):[],me=QP[v.inf];
     const mean=!q?`<div class="vko">${esc(v.ko)}</div>`
       :`<div class="vopts">${ch.map((o,i)=>`<button class="vopt ${done&&o===v.ko?'ok':''} ${done&&i===me&&o!==v.ko?'bad':''}" data-o="${i}" ${done?'disabled':''}><span class="n">${i+1}</span>${esc(o)}</button>`).join('')}</div>`;
-    const tip=!q?'카드를 누르면 인칭 · 시제 변화가 나와요':!done?'뜻을 골라 보세요 (키보드 1~4)':QR[v.inf]?'<b class="qok">정답!</b> 다음 동사로 넘어가요':'<b class="qbad">아쉬워요.</b> 초록색이 정답이에요 · <button id="qnext" class="go" style="min-height:40px;font-size:15px">다음 동사 →</button> · 카드를 누르면 활용표';
+    const tip=!q?'카드를 누르면 인칭 · 시제 변화가 나와요':!done?'뜻을 골라 보세요 (키보드 1~4)':`<div class="qafter">${QR[v.inf]?'<b class="qok">정답!</b>':'<b class="qbad">아쉬워요.</b> 초록색이 정답이에요.'}<button id="qflip">뒤집어서 활용표 보기<kbd>Space</kbd></button><button id="qnext" class="go">다음 동사 →<kbd>→</kbd></button></div>`;
     c.innerHTML=meta+`<div class="vinf es" lang="es">${infHTML(v)}</div>${mean}<div class="vtap">${tip}</div>`;
     c.querySelectorAll('[data-o]').forEach(b=>b.onclick=e=>{e.stopPropagation();pick(+b.dataset.o)});
     const nb=$('qnext');if(nb)nb.onclick=e=>{e.stopPropagation();advance()};
+    const fb=$('qflip');if(fb)fb.onclick=e=>{e.stopPropagation();back=true;render(true)};
   }else{
     const b=build(v),vt=TN.filter(t=>cfg.vt.includes(t[0]));
     const rows=[0,1,2,3,4,5].map(i=>`<tr><th>${v.g==='gus'?IOP[i]:P[i]}</th>${vt.map(([t])=>{const h=cellHTML(v,t,i),k=v.inf+'|'+t+'|'+i;
@@ -986,8 +989,8 @@ document.addEventListener('keydown',e=>{
   if(document.body.dataset.mode!=='v'||e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key;
   if(k===' '||k==='Enter'){e.preventDefault();if(e.target.tagName==='BUTTON')e.target.blur();
-    if(cfg.quiz&&view==='card'&&!back&&!qEnd&&deck[idx]){if(deck[idx].inf in QR)advance()}else turn()}
-  else if(k==='ArrowRight')go(1);else if(k==='ArrowLeft')go(-1);
+    if(cfg.quiz&&view==='card'&&!back&&!qEnd&&deck[idx]&&!(deck[idx].inf in QR))return;turn()}
+  else if(k==='ArrowRight'){if(cfg.quiz&&view==='card'&&!qEnd&&deck[idx]&&deck[idx].inf in QR)advance();else go(1)}else if(k==='ArrowLeft')go(-1);
   else if(/^[1-4]$/.test(k))pick(+k-1);
   else if(k==='s'||k==='S'||k==='ㄴ'){if(view==='card'&&deck[idx])speak(deck[idx].inf)}
   else if(k==='f'||k==='F'||k==='ㄹ'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(err){}}
