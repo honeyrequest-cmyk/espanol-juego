@@ -285,7 +285,7 @@ background-image:repeating-conic-gradient(from 45deg,color-mix(in srgb,#fff 22%,
     <button class="ba" id="vflip">뒤집기<kbd>Space</kbd></button>
     <button class="bn" id="vnext">다음<kbd>→</kbd></button>
   </div>
-  <div class="foot">앞면: <b>파란 글자</b> = 어미(-ar·-er·-ir), <span style="color:var(--grn);font-weight:700">초록 se</span> = 재귀동사. 뒷면: 파란 글자 = 규칙대로 붙는 어미, <span style="color:var(--ter);font-weight:700">빨간 글자</span> = 불규칙하거나 철자가 바뀌는 부분. 어려운 칸을 누르면 📌 표시(다시 누르면 해제) → <b>표시 모아보기</b>에서 한꺼번에 복습. 🔊(또는 S 키)를 누르면 동사 발음을, 시제 이름을 누르면 그 줄을 읽어 줘요. <b>뜻 맞히기 퀴즈</b>를 켜면 뜻 4개 중 하나를 골라요(키보드 1~4) → 고른 뒤 뒤집어서 활용표를 보거나(Space) 다음 동사로(→) → 끝나면 틀린 것만 다시. 기록은 이 기기에만 저장돼요.</div>
+  <div class="foot">앞면: <b>파란 글자</b> = 어미(-ar·-er·-ir), <span style="color:var(--grn);font-weight:700">초록 se</span> = 재귀동사. 뒷면: 파란 글자 = 규칙대로 붙는 어미, <span style="color:var(--ter);font-weight:700">빨간 글자</span> = 불규칙하거나 철자가 바뀌는 부분. 어려운 칸을 누르면 📌 표시(다시 누르면 해제) → <b>표시 모아보기</b>에서 한꺼번에 복습. 🔊(또는 S 키)를 누르면 동사 발음을, 시제 이름을 누르면 그 줄을 읽어 줘요. <b>뜻 맞히기 퀴즈</b>를 켜면 뜻 4개 중 하나를 골라요(키보드 1~4) → 고른 뒤 뒤집어서 활용표를 보거나(Space) 다음 동사로(→) → 중간에 나가도 다음 동사부터 이어서, 한 바퀴 끝나면 1번부터. 보기에서 ⭐ 별표 · ❌ 틀린 동사만 골라 풀 수도 있어요. 기록은 이 기기에만 저장돼요.</div>
 </main>
 <main id="smain">
   <div class="frame"><div class="card" id="card"></div></div>
@@ -893,7 +893,7 @@ const V=[
 ['encantar','아주 좋아하다','gus',{n:'gustar처럼 씀: Me encantan el español y el inglés.'}],['interesar','관심이 있다','gus',{n:'Me interesa la historia.'}],
 ['doler','아프다','gus',{sc:'ue',n:'o → ue: Me duele la cabeza. / Me duelen los pies.'}]
 ].map(([inf,ko,g,o={}])=>{const b=inf.replace(/se$/,'');return{inf,ko,g,n:o.n||'',o:{...(IRR[inf]||(g==='ref'||g==='gus'?IRR[b]:null)||{}),...o}}});
-const GROUPS=[['all','전체 동사'],['ar','-ar 규칙동사'],['er','-er 규칙동사'],['ir','-ir 규칙동사'],['sc','어간이 바뀌는 동사'],['irr','불규칙 동사'],['ref','재귀동사 (-se)'],['gus','gustar형'],['star','⭐ 별표한 동사'],['hard','📌 표시가 있는 동사']];
+const GROUPS=[['all','전체 동사'],['ar','-ar 규칙동사'],['er','-er 규칙동사'],['ir','-ir 규칙동사'],['sc','어간이 바뀌는 동사'],['irr','불규칙 동사'],['ref','재귀동사 (-se)'],['gus','gustar형'],['star','⭐ 별표한 동사'],['wrong','❌ 퀴즈에서 틀린 동사'],['hard','📌 표시가 있는 동사']];
 const GL=Object.fromEntries(GROUPS);
 
 const rl=(s,a,b)=>{const i=s.lastIndexOf(a);return i<0?s:s.slice(0,i)+b+s.slice(i+1)};
@@ -948,9 +948,28 @@ let deck=[],idx=0,back=false,view='card',QR={},QC={},QP={},qEnd=false,qT=0;
 $('vgroup').innerHTML=GROUPS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
 function counts(){[...$('vgroup').options].forEach(op=>{const n=pool(op.value).length;op.textContent=GL[op.value]+' ('+n+')'});
   $('vmarks').textContent='📌 표시 모아보기 ('+HARD.size+')'}
-function pool(g){return V.filter(v=>g==='all'||(g==='star'?STAR.has(v.inf):g==='hard'?hasHard(v):v.g===g))}
+function pool(g){return V.filter(v=>g==='all'||(g==='star'?STAR.has(v.inf):g==='wrong'?WRONGV.has(v.inf):g==='hard'?hasHard(v):v.g===g))}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function makeDeck(keep){const cur=deck[idx];deck=pool(cfg.g);if(cfg.shuf)shuffle(deck);
+// 퀴즈 진행 저장: 보기(묶음)마다 {order:[동사], res:{동사:고른 뜻}, shuf} → 나갔다 와도 다음 동사부터, 한 바퀴 끝나면 지워서 1번부터
+const QS=ld('sjk-vquiz',{}),WRONGV=new Set(ld('sjk-vwrong',[]));
+const saveQ=()=>sv('sjk-vquiz',QS),BYINF=Object.fromEntries(V.map(v=>[v.inf,v]));
+function makeDeck(keep){const cur=deck[idx];
+  if(cfg.quiz){
+    const p=pool(cfg.g),inP=new Set(p.map(v=>v.inf));let pr=QS[cfg.g],order;
+    if(pr&&pr.order){const res=pr.res||{};
+      const done=pr.order.filter(i=>i in res&&BYINF[i]);
+      let rest=pr.order.filter(i=>inP.has(i)&&!(i in res)).concat(p.map(v=>v.inf).filter(i=>!pr.order.includes(i)));
+      if(pr.shuf!==cfg.shuf)rest=cfg.shuf?shuffle(rest):p.map(v=>v.inf).filter(i=>rest.includes(i));
+      order=done.concat(rest);pr.res=res}
+    else{order=(cfg.shuf?shuffle(p.slice()):p).map(v=>v.inf);pr={res:{}}}
+    pr.order=order;pr.shuf=cfg.shuf;QS[cfg.g]=pr;saveQ();
+    deck=order.map(i=>BYINF[i]);qReset();
+    deck.forEach(v=>{if(v.inf in pr.res){QP[v.inf]=pr.res[v.inf];QR[v.inf]=pr.res[v.inf]===v.ko}});
+    idx=deck.findIndex(v=>!(v.inf in QR));
+    if(idx<0){delete QS[cfg.g];saveQ();makeDeck();return}
+    back=false;view='card';render(true);return;
+  }
+  deck=pool(cfg.g);if(cfg.shuf)shuffle(deck);
   idx=keep&&cur?Math.max(0,deck.indexOf(cur)):0;back=false;view='card';qReset();render(true)}
 function qReset(){QR={};QC={};QP={};qEnd=false;clearTimeout(qT)}
 // 보기 4개: 같은 묶음에서 먼저 고르고, 뜻이 겹치는 동사(말하다·보다·좋아하다 …)는 빼기
@@ -960,23 +979,27 @@ function choices(v){
   const mine=toks(v.ko),ok=w=>w!==v&&w.ko!==v.ko&&![...toks(w.ko)].some(t=>mine.has(t));
   const same=shuffle(V.filter(w=>w.g===v.g&&ok(w))),rest=shuffle(V.filter(w=>w.g!==v.g&&ok(w)));
   const picked=[];for(const w of [...same,...rest]){if(picked.length>=3)break;if(picked.every(p=>p.ko!==w.ko&&![...toks(w.ko)].some(t=>toks(p.ko).has(t))))picked.push(w)}
-  return QC[v.inf]=shuffle([v.ko,...picked.map(w=>w.ko)]);
+  const arr=[v.ko,...picked.map(w=>w.ko)],me=QP[v.inf];
+  if(me&&me!==v.ko&&!arr.includes(me))arr[1]=me; // 지난번에 고른 오답은 보기에 다시 넣기
+  return QC[v.inf]=shuffle(arr);
 }
 function pick(i){if(!cfg.quiz||view!=='card'||qEnd||back||!deck.length)return;const v=deck[idx];if(v.inf in QR)return;
-  const ch=choices(v);if(i<0||i>=ch.length)return;QP[v.inf]=i;QR[v.inf]=ch[i]===v.ko;render()}
+  const ch=choices(v);if(i<0||i>=ch.length)return;const txt=ch[i],ok=txt===v.ko;QP[v.inf]=txt;QR[v.inf]=ok;
+  const pr=QS[cfg.g]||(QS[cfg.g]={order:deck.map(x=>x.inf),res:{},shuf:cfg.shuf});pr.res[v.inf]=txt;saveQ();
+  ok?WRONGV.delete(v.inf):WRONGV.add(v.inf);sv('sjk-vwrong',[...WRONGV]);counts();render()}
 function advance(){clearTimeout(qT);
   const left=deck.findIndex((v,i)=>i>idx&&!(v.inf in QR));
-  if(left>=0){idx=left;back=false;render(true)}else if(deck.every(v=>v.inf in QR)){qEnd=true;render(true)}
+  if(left>=0){idx=left;back=false;render(true)}else if(deck.every(v=>v.inf in QR)){qEnd=true;delete QS[cfg.g];saveQ();render(true)}
   else{idx=deck.findIndex(v=>!(v.inf in QR));back=false;render(true)}}
 function qScore(){const r=deck.map(v=>QR[v.inf]);return{o:r.filter(x=>x===true).length,x:r.filter(x=>x===false).length}}
 function quizEnd(c){
   const s=qScore(),wrong=deck.filter(v=>QR[v.inf]===false);
   c.innerHTML=`<div class="end"><p>뜻 맞히기 끝!</p><div class="score">${s.o}<small> / ${deck.length}</small></div><div class="note">맞힌 동사</div>
   ${wrong.length?`<div class="rlist" style="margin-top:14px">${wrong.map(v=>`<div><i class="c-wrong"></i><span><span lang="es" style="font:600 19px Lexend,sans-serif">${infHTML(v)}</span>&nbsp; ${esc(v.ko)}</span></div>`).join('')}</div>`:'<div class="note" style="margin-top:10px">하나도 안 틀렸어요.</div>'}
-  <div class="endbtn">${wrong.length?`<button class="rv" id="qwrong">틀린 것만 다시 ${wrong.length}</button><button id="qstar">틀린 동사 모두 ☆ 별표</button>`:''}<button class="go" id="qagain">처음부터 다시</button></div></div>`;
+  <div class="endbtn">${WRONGV.size&&cfg.g!=='wrong'?`<button class="rv" id="qwrong">틀린 동사만 풀기 ${WRONGV.size}</button>`:''}${wrong.length?`<button id="qstar">이번에 틀린 동사 ☆ 별표</button>`:''}<button class="go" id="qagain">다시 1번부터</button></div></div>`;
   const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
   on('qagain',()=>makeDeck());
-  on('qwrong',()=>{deck=cfg.shuf?shuffle(wrong.slice()):wrong.slice();idx=0;back=false;qReset();render(true)});
+  on('qwrong',()=>{cfg.g='wrong';$('vgroup').value='wrong';saveCfg();delete QS.wrong;saveQ();makeDeck()});
   on('qstar',()=>{wrong.forEach(v=>STAR.add(v.inf));sv('sjk-vstar',[...STAR]);counts();$('qstar').textContent='★ 별표 완료';$('qstar').disabled=true});
   ctrl();
 }
@@ -987,7 +1010,7 @@ function render(anim){
   const c=$('vcard');c.classList.toggle('front',view==='card'&&!back&&deck.length>0);
   if(view==='marks'){renderMarks(c);anim&&flip(c);return}
   if(!deck.length){
-    c.innerHTML=`<div class="end"><p>${cfg.g==='star'?'아직 별표한 동사가 없어요':cfg.g==='hard'?'아직 📌 표시한 칸이 없어요':'동사가 없어요'}</p><div class="note">${cfg.g==='star'?'카드 오른쪽 위 ☆를 누르면 여기에 모여요.':'카드 뒷면에서 어려운 칸을 누르면 표시돼요.'}</div><div class="endbtn"><button class="go" id="vall">전체 동사 보기</button></div></div>`;
+    c.innerHTML=`<div class="end"><p>${cfg.g==='star'?'아직 별표한 동사가 없어요':cfg.g==='wrong'?'틀린 동사가 없어요':cfg.g==='hard'?'아직 📌 표시한 칸이 없어요':'동사가 없어요'}</p><div class="note">${cfg.g==='star'?'카드 오른쪽 위 ☆를 누르면 여기에 모여요.':cfg.g==='wrong'?'뜻 맞히기 퀴즈에서 틀린 동사가 여기에 모여요. 다시 맞히면 빠져요.':'카드 뒷면에서 어려운 칸을 누르면 표시돼요.'}</div><div class="endbtn"><button class="go" id="vall">전체 동사 보기</button></div></div>`;
     $('vall').onclick=()=>{cfg.g='all';$('vgroup').value='all';saveCfg();makeDeck()};ctrl();return;
   }
   if(cfg.quiz&&qEnd){c.classList.remove('front');quizEnd(c);anim&&flip(c);return}
@@ -996,7 +1019,7 @@ function render(anim){
   if(!back){
     const done=v.inf in QR,ch=q?choices(v):[],me=QP[v.inf];
     const mean=!q?`<div class="vko">${esc(v.ko)}</div>`
-      :`<div class="vopts">${ch.map((o,i)=>`<button class="vopt ${done&&o===v.ko?'ok':''} ${done&&i===me&&o!==v.ko?'bad':''}" data-o="${i}" ${done?'disabled':''}><span class="n">${i+1}</span>${esc(o)}</button>`).join('')}</div>`;
+      :`<div class="vopts">${ch.map((o,i)=>`<button class="vopt ${done&&o===v.ko?'ok':''} ${done&&o===me&&o!==v.ko?'bad':''}" data-o="${i}" ${done?'disabled':''}><span class="n">${i+1}</span>${esc(o)}</button>`).join('')}</div>`;
     const tip=!q?'카드를 누르면 인칭 · 시제 변화가 나와요':!done?'뜻을 골라 보세요 (키보드 1~4)':`<div class="qafter">${QR[v.inf]?'<b class="qok">정답!</b>':'<b class="qbad">아쉬워요.</b> 초록색이 정답이에요.'}<button id="qflip">뒤집어서 활용표 보기<kbd>Space</kbd></button><button id="qnext" class="go">다음 동사 →<kbd>→</kbd></button></div>`;
     c.innerHTML=meta+`<div class="vword"><div class="vinf es" lang="es">${infHTML(v)}</div><button class="vsay" data-sayinf title="발음 듣기 (S)" aria-label="발음 듣기">🔊</button></div>${mean}<div class="vtap">${tip}</div>`;
     c.querySelectorAll('[data-o]').forEach(b=>b.onclick=e=>{e.stopPropagation();pick(+b.dataset.o)});
