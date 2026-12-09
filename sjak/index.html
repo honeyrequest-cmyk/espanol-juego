@@ -142,6 +142,9 @@ background-image:repeating-conic-gradient(from 45deg,color-mix(in srgb,#fff 22%,
 #gate input:focus{outline:3px solid var(--saf);outline-offset:1px}
 #gate .err{color:var(--ter);font-weight:700;min-height:1.5em}
 #gate button{min-height:52px;font-size:18px}
+#gate .gl{font-weight:700;font-size:15px;margin-bottom:-8px}
+#gate .gn{letter-spacing:0;font-family:"Noto Sans KR",Lexend,sans-serif}
+#gate .gp{font-size:13px;text-align:center}
 .modes{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
 .modes button{border:0;border-radius:0;min-height:44px}
 .modes button[aria-selected=true]{background:var(--blue);color:#fff}
@@ -218,23 +221,42 @@ background-image:repeating-conic-gradient(from 45deg,color-mix(in srgb,#fff 22%,
 <body>
 <div id="gate" hidden><form id="gform" autocomplete="off">
   <h2>스작 연습</h2>
-  <p>스터디에서 받은 입장 코드를 입력하세요.</p>
-  <input id="gcode" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="입장 코드">
+  <label class="gl" for="gname" id="gnl">이름</label>
+  <input id="gname" class="gn" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="20" placeholder="예: 지은">
+  <label class="gl" for="gcode" id="gcl">입장 코드</label>
+  <input id="gcode" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="스터디에서 받은 코드">
   <div class="err" id="gerr" role="alert"></div>
   <button class="go" type="submit">들어가기</button>
+  <p class="gp">이름과 들어온 시간이 선생님께 기록돼요.</p>
 </form></div>
 <script>
-{ // 공개 주소(github.io)에서만 입장 코드를 물어요. 한 번 맞히면 이 기기에서는 다시 안 물어요.
-  const g=document.getElementById('gate');let ok=false;
-  try{ok=localStorage.getItem('sjk-gate')==='1'}catch(e){}
-  if(/github\.io$/.test(location.hostname)&&!ok){
-    g.hidden=false;const inp=document.getElementById('gcode'),err=document.getElementById('gerr');
-    setTimeout(()=>inp.focus(),50);
-    document.getElementById('gform').onsubmit=e=>{e.preventDefault();e.stopPropagation();
-      const v=inp.value.replace(/\s+/g,'').toLowerCase();
-      if(v==='vamos'){try{localStorage.setItem('sjk-gate','1')}catch(x){}g.hidden=true;return}
-      err.textContent=/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(v)?'한글로 입력됐어요. 한/영 키를 눌러 영어로 입력하세요.':'코드가 맞지 않아요.';inp.select()};
-    g.addEventListener('keydown',e=>e.stopPropagation());
+{ // 공개 주소(github.io)에서만: 처음 한 번 이름 + 입장 코드를 묻고, 들어올 때마다 선생님 시트에 접속 기록을 보내요.
+  const SHEET=''; // 선생님 구글 시트 Apps Script 웹 앱 주소 (비어 있으면 기록 안 보냄)
+  const $g=id=>document.getElementById(id),g=$g('gate');
+  const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  const ua=navigator.userAgent,dev=/iPhone/.test(ua)?'아이폰':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'아이패드':/Android/.test(ua)?(/Mobile/.test(ua)?'안드로이드 폰':'안드로이드 태블릿'):/Windows/.test(ua)?'윈도 PC':/Mac/.test(ua)?'맥':'기타';
+  function send(name){ if(!SHEET)return;
+    let box=[];try{box=JSON.parse(get('sjk-outbox')||'[]')}catch(e){}
+    box.push({name,dev,mode:get('sjk-mode')==='"v"'?'v':'s',t:Date.now()});box=box.slice(-30);put('sjk-outbox',JSON.stringify(box));
+    box.forEach(p=>fetch(SHEET,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)})
+      .then(()=>{let b=[];try{b=JSON.parse(get('sjk-outbox')||'[]')}catch(e){}put('sjk-outbox',JSON.stringify(b.filter(x=>x.t!==p.t)))}).catch(()=>{}));
+  }
+  if(/github\.io$/.test(location.hostname)){
+    const passed=get('sjk-gate')==='1',name=(get('sjk-name')||'').trim();
+    if(passed&&name){send(name)}
+    else{
+      g.hidden=false;const ni=$g('gname'),ci=$g('gcode'),err=$g('gerr');
+      if(passed){$g('gcl').hidden=true;ci.hidden=true}
+      ni.value=name;setTimeout(()=>(passed||!name?ni:ci).focus(),50);
+      ni.onkeydown=e=>{if(e.key==='Enter'&&!passed){e.preventDefault();ci.focus()}};
+      $g('gform').onsubmit=e=>{e.preventDefault();e.stopPropagation();
+        const n=ni.value.trim().replace(/\s+/g,' ');
+        if(!n){err.textContent='이름을 입력하세요.';ni.focus();return}
+        if(!passed){const v=ci.value.replace(/\s+/g,'').toLowerCase();
+          if(v!=='vamos'){err.textContent=/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(v)?'코드가 한글로 입력됐어요. 한/영 키를 눌러 영어로 입력하세요.':'코드가 맞지 않아요.';ci.select();return}}
+        put('sjk-gate','1');put('sjk-name',n);g.hidden=true;send(n)};
+      g.addEventListener('keydown',e=>e.stopPropagation());
+    }
   }
 }
 </script>
