@@ -133,6 +133,15 @@ kbd{font:12px Lexend,sans-serif;border:1px solid currentColor;border-radius:4px;
 .foot{font-size:13px;color:var(--soft)}
 @media(max-width:700px){.set{margin-left:0}.ctrl{grid-template-columns:1fr 1fr}.ctrl .bp{order:3}.ctrl .bn{order:4}kbd{display:none}}
 [hidden]{display:none!important}
+#gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:var(--blue);
+background-image:repeating-conic-gradient(from 45deg,color-mix(in srgb,#fff 22%,transparent) 0 25%,transparent 0 50%);background-size:28px 28px}
+#gate form{background:var(--card);border-radius:18px;padding:clamp(22px,4vw,40px);width:min(420px,100%);display:flex;flex-direction:column;gap:14px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+#gate h2{margin:0;font-size:clamp(24px,4vw,32px);font-weight:900;letter-spacing:-.02em}
+#gate p{margin:0;color:var(--soft)}
+#gate input{height:56px;font:600 22px Lexend,"Noto Sans KR",sans-serif;padding:0 16px;border:2px solid var(--blue);border-radius:12px;background:var(--card);color:var(--ink);letter-spacing:.08em}
+#gate input:focus{outline:3px solid var(--saf);outline-offset:1px}
+#gate .err{color:var(--ter);font-weight:700;min-height:1.5em}
+#gate button{min-height:52px;font-size:18px}
 .modes{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
 .modes button{border:0;border-radius:0;min-height:44px}
 .modes button[aria-selected=true]{background:var(--blue);color:#fff}
@@ -207,6 +216,28 @@ kbd{font:12px Lexend,sans-serif;border:1px solid currentColor;border-radius:4px;
 </style>
 </head>
 <body>
+<div id="gate" hidden><form id="gform" autocomplete="off">
+  <h2>스작 연습</h2>
+  <p>스터디에서 받은 입장 코드를 입력하세요.</p>
+  <input id="gcode" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="입장 코드">
+  <div class="err" id="gerr" role="alert"></div>
+  <button class="go" type="submit">들어가기</button>
+</form></div>
+<script>
+{ // 공개 주소(github.io)에서만 입장 코드를 물어요. 한 번 맞히면 이 기기에서는 다시 안 물어요.
+  const g=document.getElementById('gate');let ok=false;
+  try{ok=localStorage.getItem('sjk-gate')==='1'}catch(e){}
+  if(/github\.io$/.test(location.hostname)&&!ok){
+    g.hidden=false;const inp=document.getElementById('gcode'),err=document.getElementById('gerr');
+    setTimeout(()=>inp.focus(),50);
+    document.getElementById('gform').onsubmit=e=>{e.preventDefault();e.stopPropagation();
+      const v=inp.value.replace(/\s+/g,'').toLowerCase();
+      if(v==='vamos'){try{localStorage.setItem('sjk-gate','1')}catch(x){}g.hidden=true;return}
+      err.textContent=/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(v)?'한글로 입력됐어요. 한/영 키를 눌러 영어로 입력하세요.':'코드가 맞지 않아요.';inp.select()};
+    g.addEventListener('keydown',e=>e.stopPropagation());
+  }
+}
+</script>
 <header>
   <h1>스작 연습<small id="sub">Curso de español 1 · 한국어 보고 스페인어로</small></h1>
   <div class="modes" role="tablist"><button role="tab" data-m="s" aria-selected="true">문장 스작</button><button role="tab" data-m="v" aria-selected="false">동사 카드</button></div>
