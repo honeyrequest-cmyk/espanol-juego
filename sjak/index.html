@@ -271,6 +271,8 @@ background-image:repeating-conic-gradient(from 45deg,color-mix(in srgb,#fff 22%,
     <button id="quit" class="qt">그만하기</button>
   </div>
   <div class="set" id="vset" hidden>
+    <label for="vfrom">범위</label>
+    <select id="vfrom"></select><label for="vto">~</label><select id="vto"></select>
     <label for="vgroup">보기</label>
     <select id="vgroup"></select>
     <button id="vshuf" class="tog" aria-pressed="false">섞기</button>
@@ -285,7 +287,7 @@ background-image:repeating-conic-gradient(from 45deg,color-mix(in srgb,#fff 22%,
     <button class="ba" id="vflip">뒤집기<kbd>Space</kbd></button>
     <button class="bn" id="vnext">다음<kbd>→</kbd></button>
   </div>
-  <div class="foot">앞면: <b>파란 글자</b> = 어미(-ar·-er·-ir), <span style="color:var(--grn);font-weight:700">초록 se</span> = 재귀동사. 뒷면: 파란 글자 = 규칙대로 붙는 어미, <span style="color:var(--ter);font-weight:700">빨간 글자</span> = 불규칙하거나 철자가 바뀌는 부분. 어려운 칸을 누르면 📌 표시(다시 누르면 해제) → <b>표시 모아보기</b>에서 한꺼번에 복습. 🔊(또는 S 키)를 누르면 동사 발음을, 시제 이름을 누르면 그 줄을 읽어 줘요. <b>뜻 맞히기 퀴즈</b>를 켜면 뜻 4개 중 하나를 골라요(키보드 1~4) → 고른 뒤 뒤집어서 활용표를 보거나(Space) 다음 동사로(→) → 중간에 나가도 다음 동사부터 이어서, 한 바퀴 끝나면 1번부터. 보기에서 ⭐ 별표 · ❌ 틀린 동사만 골라 풀 수도 있어요. 기록은 이 기기에만 저장돼요.</div>
+  <div class="foot"><b>범위</b>는 교재에 동사가 처음 나오는 과 기준이에요. 교재에 없는 동사 8개는 1과~9과 전체일 때만 나오고, ⭐ · ❌ · 📌 보기는 범위와 상관없이 다 모아 보여 줘요. 앞면: <b>파란 글자</b> = 어미(-ar·-er·-ir), <span style="color:var(--grn);font-weight:700">초록 se</span> = 재귀동사. 뒷면: 파란 글자 = 규칙대로 붙는 어미, <span style="color:var(--ter);font-weight:700">빨간 글자</span> = 불규칙하거나 철자가 바뀌는 부분. 어려운 칸을 누르면 📌 표시(다시 누르면 해제) → <b>표시 모아보기</b>에서 한꺼번에 복습. 🔊(또는 S 키)를 누르면 동사 발음을, 시제 이름을 누르면 그 줄을 읽어 줘요. <b>뜻 맞히기 퀴즈</b>를 켜면 뜻 4개 중 하나를 골라요(키보드 1~4) → 고른 뒤 뒤집어서 활용표를 보거나(Space) 다음 동사로(→) → 중간에 나가도 다음 동사부터 이어서, 한 바퀴 끝나면 1번부터. 보기에서 ⭐ 별표 · ❌ 틀린 동사만 골라 풀 수도 있어요. 기록은 이 기기에만 저장돼요.</div>
 </main>
 <main id="smain">
   <div class="frame"><div class="card" id="card"></div></div>
@@ -893,6 +895,15 @@ const V=[
 ['encantar','아주 좋아하다','gus',{n:'gustar처럼 씀: Me encantan el español y el inglés.'}],['interesar','관심이 있다','gus',{n:'Me interesa la historia.'}],
 ['doler','아프다','gus',{sc:'ue',n:'o → ue: Me duele la cabeza. / Me duelen los pies.'}]
 ].map(([inf,ko,g,o={}])=>{const b=inf.replace(/se$/,'');return{inf,ko,g,n:o.n||'',o:{...(IRR[inf]||(g==='ref'||g==='gus'?IRR[b]:null)||{}),...o}}});
+// 교재에 처음 나오는 과. 여기 없는 동사(terminar·descansar·ganar·pagar·subir·preguntar·nadar·doler)는 교재 밖 = 0 → 범위가 1~9과 전체일 때만 나옴
+const LES={1:'ser estar llamarse dedicarse trabajar escribir mirar',2:'hablar tener',3:'haber vivir',
+4:'estudiar tomar llamar escuchar comprar cocinar cantar bailar viajar necesitar llevar pasar enseñar esperar regresar celebrar llegar buscar tocar comer beber aprender comprender correr vender deber leer creer abrir recibir compartir asistir decidir encontrar ir decir dar',
+5:'cenar dormir costar jugar hacer salir ver oír quedarse',
+6:'desayunar pasear practicar pensar empezar cerrar entender preferir sentir volver almorzar recordar pedir repetir servir seguir poder querer traer gustar encantar interesar',
+7:'visitar limpiar lavar cumplir nevar llover saber venir poner',
+8:'ayudar tardar levantarse ducharse bañarse lavarse peinarse maquillarse cepillarse secarse quitarse acostarse despertarse sentarse vestirse ponerse',
+9:'usar reservar relajar conocer conducir irse'};
+V.forEach(v=>{v.l=+(Object.keys(LES).find(k=>LES[k].split(' ').includes(v.inf))||0)});
 const GROUPS=[['all','전체 동사'],['ar','-ar 규칙동사'],['er','-er 규칙동사'],['ir','-ir 규칙동사'],['sc','어간이 바뀌는 동사'],['irr','불규칙 동사'],['ref','재귀동사 (-se)'],['gus','gustar형'],['star','⭐ 별표한 동사'],['wrong','❌ 퀴즈에서 틀린 동사'],['hard','📌 표시가 있는 동사']];
 const GL=Object.fromEntries(GROUPS);
 
@@ -941,32 +952,38 @@ function infHTML(v){const c=build(v),e=c.base.slice(-2);return esc(c.base.slice(
 const ld=(k,d)=>{try{const x=JSON.parse(localStorage.getItem(k));return x==null?d:x}catch(e){return d}};
 const sv=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}};
 const STAR=new Set(ld('sjk-vstar',[])),HARD=new Set(ld('sjk-vhard',[]));
-const cfg=Object.assign({g:'all',shuf:false,vt:TN.map(t=>t[0])},ld('sjk-vcfg',{}));
+const cfg=Object.assign({g:'all',from:1,to:9,shuf:false,vt:TN.map(t=>t[0])},ld('sjk-vcfg',{}));
 const saveCfg=()=>sv('sjk-vcfg',cfg);
 const hasHard=v=>[...HARD].some(k=>k.startsWith(v.inf+'|'));
 let deck=[],idx=0,back=false,view='card',QR={},QC={},QP={},qEnd=false,qT=0;
 $('vgroup').innerHTML=GROUPS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
 function counts(){[...$('vgroup').options].forEach(op=>{const n=pool(op.value).length;op.textContent=GL[op.value]+' ('+n+')'});
   $('vmarks').textContent='📌 표시 모아보기 ('+HARD.size+')'}
-function pool(g){return V.filter(v=>g==='all'||(g==='star'?STAR.has(v.inf):g==='wrong'?WRONGV.has(v.inf):g==='hard'?hasHard(v):v.g===g))}
+// 별표·틀린 동사·📌는 범위와 상관없이 전부, 나머지는 고른 과 범위 안에서만
+const MINE=g=>g==='star'||g==='wrong'||g==='hard',full=()=>cfg.from===1&&cfg.to===9;
+const inR=v=>full()||(v.l>=cfg.from&&v.l<=cfg.to);
+const qk=()=>MINE(cfg.g)||full()?cfg.g:cfg.g+'|'+cfg.from+'-'+cfg.to; // 퀴즈 진행은 범위마다 따로 저장
+function pool(g){return V.filter(v=>g==='star'?STAR.has(v.inf):g==='wrong'?WRONGV.has(v.inf):g==='hard'?hasHard(v):inR(v)&&(g==='all'||v.g===g))}
+function syncR(){$('vfrom').value=cfg.from;$('vto').value=cfg.to;$('vgroup').value=cfg.g;$('vfrom').disabled=$('vto').disabled=MINE(cfg.g)}
+function showAll(){cfg.g='all';cfg.from=1;cfg.to=9;saveCfg();syncR();counts()}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 // 퀴즈 진행 저장: 보기(묶음)마다 {order:[동사], res:{동사:고른 뜻}, shuf} → 나갔다 와도 다음 동사부터, 한 바퀴 끝나면 지워서 1번부터
 const QS=ld('sjk-vquiz',{}),WRONGV=new Set(ld('sjk-vwrong',[]));
 const saveQ=()=>sv('sjk-vquiz',QS),BYINF=Object.fromEntries(V.map(v=>[v.inf,v]));
 function makeDeck(keep){const cur=deck[idx];
   if(cfg.quiz){
-    const p=pool(cfg.g),inP=new Set(p.map(v=>v.inf));let pr=QS[cfg.g],order;
+    const p=pool(cfg.g),inP=new Set(p.map(v=>v.inf));let pr=QS[qk()],order;
     if(pr&&pr.order){const res=pr.res||{};
       const done=pr.order.filter(i=>i in res&&BYINF[i]);
       let rest=pr.order.filter(i=>inP.has(i)&&!(i in res)).concat(p.map(v=>v.inf).filter(i=>!pr.order.includes(i)));
       if(pr.shuf!==cfg.shuf)rest=cfg.shuf?shuffle(rest):p.map(v=>v.inf).filter(i=>rest.includes(i));
       order=done.concat(rest);pr.res=res}
     else{order=(cfg.shuf?shuffle(p.slice()):p).map(v=>v.inf);pr={res:{}}}
-    pr.order=order;pr.shuf=cfg.shuf;QS[cfg.g]=pr;saveQ();
+    pr.order=order;pr.shuf=cfg.shuf;QS[qk()]=pr;saveQ();
     deck=order.map(i=>BYINF[i]);qReset();
     deck.forEach(v=>{if(v.inf in pr.res){QP[v.inf]=pr.res[v.inf];QR[v.inf]=pr.res[v.inf]===v.ko}});
     idx=deck.findIndex(v=>!(v.inf in QR));
-    if(idx<0){delete QS[cfg.g];saveQ();makeDeck();return}
+    if(idx<0){delete QS[qk()];saveQ();makeDeck();return}
     back=false;view='card';render(true);return;
   }
   deck=pool(cfg.g);if(cfg.shuf)shuffle(deck);
@@ -985,11 +1002,11 @@ function choices(v){
 }
 function pick(i){if(!cfg.quiz||view!=='card'||qEnd||back||!deck.length)return;const v=deck[idx];if(v.inf in QR)return;
   const ch=choices(v);if(i<0||i>=ch.length)return;const txt=ch[i],ok=txt===v.ko;QP[v.inf]=txt;QR[v.inf]=ok;
-  const pr=QS[cfg.g]||(QS[cfg.g]={order:deck.map(x=>x.inf),res:{},shuf:cfg.shuf});pr.res[v.inf]=txt;saveQ();
+  const pr=QS[qk()]||(QS[qk()]={order:deck.map(x=>x.inf),res:{},shuf:cfg.shuf});pr.res[v.inf]=txt;saveQ();
   ok?WRONGV.delete(v.inf):WRONGV.add(v.inf);sv('sjk-vwrong',[...WRONGV]);counts();render()}
 function advance(){clearTimeout(qT);
   const left=deck.findIndex((v,i)=>i>idx&&!(v.inf in QR));
-  if(left>=0){idx=left;back=false;render(true)}else if(deck.every(v=>v.inf in QR)){qEnd=true;delete QS[cfg.g];saveQ();render(true)}
+  if(left>=0){idx=left;back=false;render(true)}else if(deck.every(v=>v.inf in QR)){qEnd=true;delete QS[qk()];saveQ();render(true)}
   else{idx=deck.findIndex(v=>!(v.inf in QR));back=false;render(true)}}
 function qScore(){const r=deck.map(v=>QR[v.inf]);return{o:r.filter(x=>x===true).length,x:r.filter(x=>x===false).length}}
 function quizEnd(c){
@@ -999,7 +1016,7 @@ function quizEnd(c){
   <div class="endbtn">${WRONGV.size&&cfg.g!=='wrong'?`<button class="rv" id="qwrong">틀린 동사만 풀기 ${WRONGV.size}</button>`:''}${wrong.length?`<button id="qstar">이번에 틀린 동사 ☆ 별표</button>`:''}<button class="go" id="qagain">다시 1번부터</button></div></div>`;
   const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
   on('qagain',()=>makeDeck());
-  on('qwrong',()=>{cfg.g='wrong';$('vgroup').value='wrong';saveCfg();delete QS.wrong;saveQ();makeDeck()});
+  on('qwrong',()=>{cfg.g='wrong';syncR();saveCfg();delete QS.wrong;saveQ();makeDeck()});
   on('qstar',()=>{wrong.forEach(v=>STAR.add(v.inf));sv('sjk-vstar',[...STAR]);counts();$('qstar').textContent='★ 별표 완료';$('qstar').disabled=true});
   ctrl();
 }
@@ -1010,12 +1027,12 @@ function render(anim){
   const c=$('vcard');c.classList.toggle('front',view==='card'&&!back&&deck.length>0);
   if(view==='marks'){renderMarks(c);anim&&flip(c);return}
   if(!deck.length){
-    c.innerHTML=`<div class="end"><p>${cfg.g==='star'?'아직 별표한 동사가 없어요':cfg.g==='wrong'?'틀린 동사가 없어요':cfg.g==='hard'?'아직 📌 표시한 칸이 없어요':'동사가 없어요'}</p><div class="note">${cfg.g==='star'?'카드 오른쪽 위 ☆를 누르면 여기에 모여요.':cfg.g==='wrong'?'뜻 맞히기 퀴즈에서 틀린 동사가 여기에 모여요. 다시 맞히면 빠져요.':'카드 뒷면에서 어려운 칸을 누르면 표시돼요.'}</div><div class="endbtn"><button class="go" id="vall">전체 동사 보기</button></div></div>`;
-    $('vall').onclick=()=>{cfg.g='all';$('vgroup').value='all';saveCfg();makeDeck()};ctrl();return;
+    c.innerHTML=`<div class="end"><p>${cfg.g==='star'?'아직 별표한 동사가 없어요':cfg.g==='wrong'?'틀린 동사가 없어요':cfg.g==='hard'?'아직 📌 표시한 칸이 없어요':'동사가 없어요'}</p><div class="note">${cfg.g==='star'?'카드 오른쪽 위 ☆를 누르면 여기에 모여요.':cfg.g==='wrong'?'뜻 맞히기 퀴즈에서 틀린 동사가 여기에 모여요. 다시 맞히면 빠져요.':cfg.g==='hard'?'카드 뒷면에서 어려운 칸을 누르면 표시돼요.':'이 범위에는 "'+GL[cfg.g]+'"에 드는 동사가 없어요. 범위나 보기를 바꿔 보세요.'}</div><div class="endbtn"><button class="go" id="vall">전체 동사 보기</button></div></div>`;
+    $('vall').onclick=()=>{showAll();makeDeck()};ctrl();return;
   }
   if(cfg.quiz&&qEnd){c.classList.remove('front');quizEnd(c);anim&&flip(c);return}
   const v=deck[idx],q=cfg.quiz,sc=qScore();
-  const meta=`<div class="meta vmeta"><span><b>${q?'뜻 맞히기':GL[v.g]}</b>${q?` <span class="qsc">· <span class="o">○ ${sc.o}</span> <span class="x">✕ ${sc.x}</span></span>`:''}</span><span style="display:flex;align-items:center;gap:12px">${idx+1} / ${deck.length} ${starBtn(v)}</span></div>`;
+  const meta=`<div class="meta vmeta"><span><b>${q?'뜻 맞히기':GL[v.g]}</b> · ${v.l?v.l+'과':'교재 밖'}${q?` <span class="qsc">· <span class="o">○ ${sc.o}</span> <span class="x">✕ ${sc.x}</span></span>`:''}</span><span style="display:flex;align-items:center;gap:12px">${idx+1} / ${deck.length} ${starBtn(v)}</span></div>`;
   if(!back){
     const done=v.inf in QR,ch=q?choices(v):[],me=QP[v.inf];
     const mean=!q?`<div class="vko">${esc(v.ko)}</div>`
@@ -1055,14 +1072,15 @@ function renderMarks(c){
   $('vback').onclick=()=>{view='card';render(true)};
   c.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{HARD.delete(b.dataset.un);sv('sjk-vhard',[...HARD]);counts();renderMarks(c)});
   c.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const v=V.find(x=>x.inf===b.dataset.open);let i=deck.indexOf(v);
-    if(i<0){cfg.g='all';$('vgroup').value='all';saveCfg();deck=pool('all');if(cfg.shuf)shuffle(deck);i=deck.indexOf(v)}idx=i;back=true;view='card';render(true)});
+    if(i<0){showAll();deck=pool('all');if(cfg.shuf)shuffle(deck);i=deck.indexOf(v)}idx=i;back=true;view='card';render(true)});
   ctrl();
 }
 function go(d){if(view!=='card'||!deck.length||(cfg.quiz&&qEnd))return;const n=idx+d;if(n<0||n>=deck.length)return;clearTimeout(qT);idx=n;back=false;render(true)}
 function turn(){if(view!=='card'||!deck.length||(cfg.quiz&&qEnd))return;clearTimeout(qT);back=!back;render(true)}
 $('vcard').onclick=e=>{if(view!=='card'||back||!deck.length||(cfg.quiz&&qEnd)||e.target.closest('button'))return;if(cfg.quiz&&!(deck[idx].inf in QR))return;clearTimeout(qT);back=true;render(true)};
 $('vprev').onclick=()=>go(-1);$('vnext').onclick=()=>go(1);$('vflip').onclick=turn;
-$('vgroup').onchange=e=>{cfg.g=e.target.value;saveCfg();makeDeck()};
+$('vgroup').onchange=e=>{cfg.g=e.target.value;saveCfg();syncR();makeDeck()};
+$('vfrom').onchange=$('vto').onchange=()=>{let a=+$('vfrom').value,b=+$('vto').value;if(a>b)[a,b]=[b,a];cfg.from=a;cfg.to=b;saveCfg();syncR();counts();makeDeck()};
 $('vshuf').onclick=()=>{cfg.shuf=!cfg.shuf;$('vshuf').setAttribute('aria-pressed',cfg.shuf);saveCfg();makeDeck()};
 $('vmarks').onclick=()=>{view=view==='marks'?'card':'marks';render(true)};
 $('vquiz').onclick=()=>{cfg.quiz=!cfg.quiz;$('vquiz').setAttribute('aria-pressed',cfg.quiz);saveCfg();makeDeck()};
@@ -1081,7 +1099,8 @@ function setMode(m){document.body.dataset.mode=m;$('smain').hidden=m==='v';$('ss
   document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));$('sub').textContent=SUB[m];sv('sjk-mode',m);
   if(m==='v'&&!deck.length&&view==='card')makeDeck()}
 document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
-$('vgroup').value=GL[cfg.g]?cfg.g:'all';cfg.g=$('vgroup').value;$('vshuf').setAttribute('aria-pressed',cfg.shuf);$('vquiz').setAttribute('aria-pressed',!!cfg.quiz);counts();
+$('vfrom').innerHTML=$('vto').innerHTML=[1,2,3,4,5,6,7,8,9].map(u=>`<option value="${u}">${u}과</option>`).join('');
+if(!GL[cfg.g])cfg.g='all';syncR();$('vshuf').setAttribute('aria-pressed',cfg.shuf);$('vquiz').setAttribute('aria-pressed',!!cfg.quiz);counts();
 setMode(ld('sjk-mode','s')==='v'?'v':'s');
 }
 </script>
